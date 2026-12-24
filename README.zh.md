@@ -29,7 +29,7 @@
 - **一个插件，六种桌面路径。** `compositor: auto` 依次识别 niri、Sway、Hyprland、GNOME/KDE 门户，最后尝试通用 Wayland。
 - **官方 DSH CUA provider。** `cua.listApps()`、`getApp()`、`getWindows()`、`getScreenshot()`、无障碍树和结构化输入，共用 DSH 的授权与 Agent 生命周期。
 - **默认安全。** 未显式开启前保持只读；输入要求当前前台窗口的新截图；每个 `snapshotId` 只能使用一次。
-- **实测而非猜测。** 58 个 TypeScript 测试、30 个 Python 测试，以及可复现的 Sway、通用 Wayland、Hyprland、X11 隔离验收脚本。
+- **实测而非猜测。** 62 个 TypeScript 测试、34 个 Python 测试，以及可复现的 Sway、通用 Wayland、Hyprland、X11 隔离验收脚本。
 - **MIT 开源，保留上游署名。** niri 基础实现来自 [stevessr/dsh-niri](https://github.com/stevessr/dsh-niri/tree/2fa34ea7b97059b10c115b4a69194d5c53b9d2f2)，沿用其 MIT 许可。
 
 ## 安装
@@ -57,8 +57,8 @@ dsh plugin --profile web add dsh-linux-computer-use
 或下载 Release 附件后，在安装包所在目录执行：
 
 ```sh
-curl -LO https://github.com/mutucun/dsh-Linux-Computer-Use/releases/download/v0.10.1/dsh-linux-computer-use-0.10.1.tgz
-dsh plugin --profile web add "$PWD/dsh-linux-computer-use-0.10.1.tgz"
+curl -LO https://github.com/mutucun/dsh-Linux-Computer-Use/releases/download/v0.10.2/dsh-linux-computer-use-0.10.2.tgz
+dsh plugin --profile web add "$PWD/dsh-linux-computer-use-0.10.2.tgz"
 ```
 
 也可以在 [dsh-market](https://github.com/dsh-market/dsh-market) 中打开 **Plugins → Discover**，搜索 `dsh-Linux-Computer-Use` 安装。从源码构建可执行 `pnpm install --frozen-lockfile` 和 `pnpm pack --pack-destination .`。
@@ -85,7 +85,7 @@ dsh plugin --profile web add "$PWD/dsh-linux-computer-use-0.10.1.tgz"
 | Hyprland | 已在隔离链路完整验收（识别、聚焦、截图、中文输入、点击、AT-SPI） |
 | 通用 Wayland | 在隔离 Sway 上验收 `wlr-foreign-toplevel-management`、整屏截图、聚焦、中文输入、点击和 AT-SPI |
 | X11 | 隔离 Xwayland + EWMH 验收通过；无窗口管理器时保留可见窗口回退 |
-| GNOME / KDE / 其他桌面 | 通过 xdg-desktop-portal 提供屏幕与输入授权；需要用户在系统对话框确认，真实桌面授权流程仍需按会话手动验收 |
+| GNOME / KDE / 其他桌面 | 通过 xdg-desktop-portal 提供屏幕与输入授权；GNOME 50.1 的系统授权、指针、键盘和滚轮已实机验收，KDE 按 KWin 版本换算滚轮步数，其他桌面仍需单独验收 |
 
 `compositor` 默认 `auto`，优先识别 niri、Sway 和 Hyprland，再识别 GNOME/KDE 桌面门户，最后尝试通用 Wayland。通用 Wayland 要求 `wlr-foreign-toplevel-management` 或 `ext-foreign-toplevel-list` 以及 `wlr-screencopy`，没有窗口几何时只能使用 `area: output`。桌面门户的截图与输入必须经过系统授权。工具名沿用 `niri_*`，表示 Linux 桌面操作，不代表必须使用 niri。完整参数见 [配置参考](docs/configuration.md)。
 
@@ -105,6 +105,8 @@ dsh plugin --profile web add "$PWD/dsh-linux-computer-use-0.10.1.tgz"
 | `computer_session_stop` | 停止实时会话并释放刷新定时器。 |
 
 输入需要显式开启。开启后建议先在临时应用中验证。整屏截图可能包含其他窗口，整屏上的坐标也可以点到它们。截图返回的 `snapshotId` 只允许一次输入，操作后应重新观察当前状态。截图附件由 DSH profile 保留。
+
+滚动动作以滚动像素计量 `amount`：100 单位为一行滚轮，正数表示向下或向右滚动。CUA 桥接会把 `deltaLines` 转换到该单位，并反转 CUA 的符号（CUA 正数表示显示上方或左侧内容）。X11 与 portal 动作按每行一个滚轮步进换算；portal helper 会检查 KWin 版本，对 KWin 6.8 及更早的 fake-input portal 每行发送 10 步。原生 Wayland 直接把 amount 作为轴增量发送。
 
 ## 实时桌面会话
 

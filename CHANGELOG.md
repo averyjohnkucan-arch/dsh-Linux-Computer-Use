@@ -2,6 +2,12 @@
 
 按版本倒序。每版都经过 `pnpm typecheck`、`pnpm lint`、`pnpm test`、`pnpm test:helper`。
 
+## 0.10.2
+
+- 修复 portal 适配器滚轮无效：改用 `NotifyPointerAxisDiscrete` 发送离散滚轮步数。`Input.amount` 以滚动像素计（100 单位一行）；KWin 6.8 及更早的 fake-input 后端每行补偿 10 步，KWin 6.8.80+ 的 libei 后端每行 1 步。
+- 修复 CUA `scroll` 的方向与单位：`deltaLines` 按 CUA 约定（正值显示上方或左侧内容）转换为内部滚动像素时反转符号，并让轴与数值使用同一个 delta。
+- X11 适配器按每 100 滚动像素发送一次滚轮点击；`Input.amount` 的公开 schema 说明滚动单位；新增 portal/KWin、CUA 方向、X11 换算、滚动步数与 schema 描述测试。
+
 ## 0.10.1
 
 - 修复 ESM 循环依赖：`live-session.ts` 顶层读取 `Input` 导致 dsh 启动时出现 TDZ 错误。将 `Input` schema 移到 `src/input.ts`，`backend.ts` 重新导出；新增 `tests/module-load.spec.ts` 回归测试。

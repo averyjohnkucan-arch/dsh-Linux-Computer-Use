@@ -29,7 +29,7 @@ A native Linux Computer Use provider for [DeepSeek Harness](https://github.com/d
 - **One plugin, six desktop paths.** `compositor: auto` detects niri, Sway and Hyprland first, then GNOME/KDE portals, then generic Wayland.
 - **Official DSH CUA provider.** `cua.listApps()`, `getApp()`, `getWindows()`, `getScreenshot()`, accessibility trees and typed input share DSH's authorization and Agent lifecycle.
 - **Safety by default.** Read-only until you opt in, input requires a fresh foreground screenshot, and each `snapshotId` is single-use.
-- **Tested, not guessed.** 58 TypeScript tests and 30 Python tests, plus reproducible isolated acceptance scripts for Sway, generic Wayland, Hyprland and X11.
+- **Tested, not guessed.** 62 TypeScript tests and 34 Python tests, plus reproducible isolated acceptance scripts for Sway, generic Wayland, Hyprland and X11.
 - **MIT, with upstream credit.** The niri foundation comes from [stevessr/dsh-niri](https://github.com/stevessr/dsh-niri/tree/2fa34ea7b97059b10c115b4a69194d5c53b9d2f2) under the MIT license.
 
 ## Install
@@ -57,8 +57,8 @@ dsh plugin --profile web add dsh-linux-computer-use
 Or download the release tarball and install it from the directory that contains it:
 
 ```sh
-curl -LO https://github.com/mutucun/dsh-Linux-Computer-Use/releases/download/v0.10.1/dsh-linux-computer-use-0.10.1.tgz
-dsh plugin --profile web add "$PWD/dsh-linux-computer-use-0.10.1.tgz"
+curl -LO https://github.com/mutucun/dsh-Linux-Computer-Use/releases/download/v0.10.2/dsh-linux-computer-use-0.10.2.tgz
+dsh plugin --profile web add "$PWD/dsh-linux-computer-use-0.10.2.tgz"
 ```
 
 You can also install it from [dsh-market](https://github.com/dsh-market/dsh-market): open **Plugins → Discover** and search for `dsh-Linux-Computer-Use`. To build the tarball from source, run `pnpm install --frozen-lockfile` and `pnpm pack --pack-destination .`.
@@ -85,7 +85,7 @@ Restart the profile in the current desktop session. `pythonCommand` defaults to 
 | Hyprland | Verified end to end in an isolated chain: discovery, focus, capture, CJK typing, click and AT-SPI |
 | Generic Wayland | Verified on isolated Sway through foreign-toplevel inventory, output capture, focus, CJK typing, click and AT-SPI |
 | X11 | Verified on isolated Xwayland with EWMH; no-WM visible-window fallback remains available |
-| GNOME / KDE / other desktops | Uses xdg-desktop-portal for user-authorized screen and input; real per-desktop consent still needs manual session verification |
+| GNOME / KDE / other desktops | Uses xdg-desktop-portal for user-authorized screen and input. GNOME 50.1 consent, pointer, keyboard and wheel scrolling were verified manually; KDE scales wheel steps from the KWin version. Other desktops need their own manual verification |
 
 `compositor` defaults to `auto` and detects niri, Sway, Hyprland, desktop portals, then generic Wayland. Generic Wayland needs a foreign-toplevel protocol and `wlr-screencopy`. It reports output-only capture when window geometry is unavailable. Portal sessions require explicit user consent. Tool names keep the `niri_` prefix and describe Linux desktop operations. See the [settings reference](docs/configuration.md).
 
@@ -105,6 +105,8 @@ Restart the profile in the current desktop session. `pythonCommand` defaults to 
 | `computer_session_stop` | Stop a live session and release its timer. |
 
 Input is opt-in. When enabling it, start with a disposable application. An output screenshot can include other windows and permit clicks anywhere on that output. Screenshot references are single-use for input. Check the current state again after acting. Screenshot attachments are retained by the DSH profile.
+
+Scroll actions measure `amount` in scroll pixels: 100 units are one wheel line, and positive values scroll down or right. The CUA bridge converts its `deltaLines` to this unit and reverses the CUA sign (positive reveals content above or left). X11 and portal actions convert the amount to one wheel step per line; the portal helper sends ten steps per line to KWin 6.8 and older fake-input portals after checking the KWin version. Native Wayland forwards the amount as the axis delta.
 
 ## Live desktop sessions
 

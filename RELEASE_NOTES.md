@@ -1,3 +1,21 @@
+# v0.10.2
+
+修复 xdg-desktop-portal 适配器的滚轮滚动，并统一 CUA、X11 与 portal 的滚动方向和单位。
+
+## 修复
+
+- portal 滚轮改用 `NotifyPointerAxisDiscrete` 离散步数：GNOME 50.1/Mutter 下单次光滑 `NotifyPointerAxis` 不产生滚动。KWin 6.8 及更早的 fake-input 后端每行补偿 10 步，KWin 6.8.80+ 使用 libei 时每行 1 步。
+- CUA `scroll` 的 `deltaLines` 正值表示显示上方或左侧内容；桥接按内部滚动像素约定（100 单位一行、正值向下或向右）反转符号，并让轴与数值使用同一个 delta。
+- X11 适配器按每 100 滚动像素发送一次滚轮点击；`Input.amount` schema 公开滚动单位说明。
+- 新增 CUA 滚动方向、X11 滚动换算、`scrollSteps`、portal 离散滚轮与 KWin 版本缩放测试。
+
+## 验证
+
+- `pnpm typecheck`、`pnpm lint`、`pnpm test`（62 个测试）、`pnpm test:helper`（34 个测试）通过。
+- GNOME 50.1（Mutter 50.1、xdg-desktop-portal-gnome 50.0）实机验证授权窗口、指针、键盘与滚轮：单次光滑轴事件不滚动，`NotifyPointerAxisDiscrete(0, 3)` 与 `(0, -6)` 在 Chrome 和 DSH chat 页面正常滚动。
+
+---
+
 # v0.10.1
 
 修复 v0.10.0 更新后 `dsh web` 启动失败的 ESM 循环依赖。
