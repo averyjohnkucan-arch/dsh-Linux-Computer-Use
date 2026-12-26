@@ -48,12 +48,11 @@
   ],
   "engines": {
     "node": ">=24",
-    "dsh": ">=0.3.0-rc.4 <0.4.0"
+    "dsh": ">=0.3.0-rc.4"
   },
   "os": [
     "linux"
   ],
-  "packageManager": "pnpm@12.27.0",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml",
@@ -63,7 +62,8 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.3.0-rc.4": "compatible"
+        "0.3.0-rc.4": "compatible",
+        "0.4.0-alpha.1": "compatible"
       }
     }
   },
@@ -80,18 +80,18 @@
     "zod": "^4.1.12"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.1",
-    "@deepseek-ai/dsh-attachment": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-computer-use": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-subprocess": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-subprocess-local": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-timeout": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-cua": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-util-values": "0.3.0-rc.4",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.4",
-    "@deepseek-ai/schemastery": "~3.20.1"
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-attachment": "*",
+    "@deepseek-ai/dsh-computer-use": "*",
+    "@deepseek-ai/dsh-llm": "*",
+    "@deepseek-ai/dsh-subprocess": "*",
+    "@deepseek-ai/dsh-subprocess-local": "*",
+    "@deepseek-ai/dsh-system-prompt": "*",
+    "@deepseek-ai/dsh-timeout": "*",
+    "@deepseek-ai/dsh-cua": "*",
+    "@deepseek-ai/dsh-util-values": "*",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/schemastery": "*"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.1.0",

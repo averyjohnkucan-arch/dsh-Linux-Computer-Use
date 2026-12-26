@@ -93,7 +93,8 @@ export class DesktopBackend {
   }
 
   /** Capture raw PNG bytes for the official CUA native protocol. */
-  async nativeCapture(windowId: number, signal: AbortSignal, area: 'window' | 'output' = 'window') {
+  async nativeCapture(windowId: number, signal: AbortSignal, area: 'window' | 'output' = 'window', owner?: object) {
+    await this.desktop.prepareCapture?.(windowId, area, owner, signal)
     const frame = frameFor(await this.state(signal), windowId, area)
     const data = await this.desktop.capture(frame, signal)
     if (frameFor(await this.state(signal), windowId, area).fingerprint !== frame.fingerprint) {

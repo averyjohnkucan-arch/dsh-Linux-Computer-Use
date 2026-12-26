@@ -88,6 +88,7 @@ async function operation(request: Request, options: LinuxCuaOptions, owner: obje
   const state = await backend.state(new AbortController().signal)
   const p = request.params
   const appWindows = (handle: string) => state.windows.filter((w: any) => (w.app_id ?? (w.pid === null ? 'unknown' : `pid:${w.pid}`)) === appIdOf(handle))
+  const captureArea = (w: any): 'window' | 'output' => (w?.targetKind === 'portal' || w?.targetKind === 'output') ? 'output' : 'window'
   if (request.method === 'getCapabilities') return capabilities(options.config) as any
   if (request.method === 'listApps') return apps(state) as any
   if (request.method === 'findApps') return (apps(state) as any[])
@@ -103,11 +104,14 @@ async function operation(request: Request, options: LinuxCuaOptions, owner: obje
   if (request.method === 'activate' || request.method === 'show') {
     const windows = appWindows(p.appHandle); const target = p.windowId ? windows.find((w: any) => windowId(w.id) === p.windowId) : windows[0]
     if (!target) throw new Error('Window not found')
+    if (target.targetKind === 'portal') return { dispatched: true, windowId: windowId(target.id), foregroundChanged: null } as any
     await backend.windowAction({ windowId: target.id, expectedAppId: target.app_id, action: 'focus' }, new AbortController().signal)
     return { dispatched: true, windowId: windowId(target.id), foregroundChanged: null } as any
   }
   if (request.method === 'screenshot') {
-    const raw = await backend.nativeCapture(numericWindow(p.windowId), new AbortController().signal, 'window')
+    const id = numericWindow(p.windowId)
+    const target = state.windows.find((w: any) => w.id === id)
+    const raw = await backend.nativeCapture(id, new AbortController().signal, captureArea(target), owner)
     return { mimeType: 'image/png', data: raw.data.toString('base64'), pixelWidth: raw.frame.width, pixelHeight: raw.frame.height,
       windowId: p.windowId, bounds: bounds(state, raw.frame.window), coordinateSpace: 'window-pixels' } as any
   }
@@ -167,21 +171,21 @@ async function operation(request: Request, options: LinuxCuaOptions, owner: obje
   if (request.method === 'typeText' || request.method === 'paste') {
     const windows = appWindows(p.appHandle); const target = p.windowId ? windows.find((w: any) => windowId(w.id) === p.windowId) : windows[0]
     if (!target) throw new Error('Window not found')
-    const cap = await backend.capture(target.id, owner, new AbortController().signal, 'window')
+    const cap = await backend.capture(target.id, owner, new AbortController().signal, captureArea(target))
     await backend.input(cap.data.snapshotId, { kind: 'text', text: p.text }, owner, new AbortController().signal)
     return { dispatched: true } as any
   }
   if (request.method === 'pressKey') {
     const windows = appWindows(p.appHandle); const target = p.windowId ? windows.find((w: any) => windowId(w.id) === p.windowId) : windows[0]
     if (!target) throw new Error('Window not found')
-    const cap = await backend.capture(target.id, owner, new AbortController().signal, 'window')
+    const cap = await backend.capture(target.id, owner, new AbortController().signal, captureArea(target))
     await backend.input(cap.data.snapshotId, { kind: 'key', key: p.key, modifiers: modifiers(p.modifiers) }, owner, new AbortController().signal)
     return { dispatched: true } as any
   }
   if (request.method === 'click' || request.method === 'mouseMove' || request.method === 'scroll' || request.method === 'drag') {
     const target = appWindows(p.appHandle).find((w: any) => windowId(w.id) === p.windowId)
     if (!target) throw new Error('Window not found')
-    const cap = await backend.capture(target.id, owner, new AbortController().signal, 'window')
+    const cap = await backend.capture(target.id, owner, new AbortController().signal, captureArea(target))
     const image = { width: cap.data.width, height: cap.data.height }
     const action = request.method === 'click' ? { kind: 'click', ...point(p, image), button: p.mouseButton ?? 'left', axis: 'vertical' }
       : request.method === 'mouseMove' ? { kind: 'move', ...point(p, image), button: 'left', axis: 'vertical' }
